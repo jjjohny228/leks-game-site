@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#030304">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cash">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+    <title>Cash</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background-color: #030304;
+            background-image: radial-gradient(circle at 10% 20%, #1a1c26 0%, #030304 80%);
+        }
+
+        .app-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 15px 20px 15px;
+            background: linear-gradient(135deg, #14161d 0%, #0d0e12 40%, #07080a 100%);
+            box-shadow: 0 0 0 1px #1a1b22, inset 2px 2px 4px rgba(255,255,255,0.05), inset -10px -10px 80px rgba(0,0,0,0.8);
+        }
+
+        @media (min-width: 650px) {
+            body { padding: 30px 20px; }
+            .app-wrapper {
+                height: calc(100vh - 60px);
+                border-radius: 36px;
+                box-shadow: 0 0 0 1px #1a1b22, 15px 40px 80px rgba(0,0,0,0.9), inset 2px 2px 4px rgba(255,255,255,0.05), inset -10px -10px 80px rgba(0,0,0,0.8);
+            }
+        }
+
+        #adminView {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding-bottom: 20px;
+            scrollbar-width: none;
+        }
+        #adminView::-webkit-scrollbar { display: none; }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-top: 10px;
+        }
+        .admin-title {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .admin-subtitle {
+            color: #32ff64;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .admin-card {
+            background: linear-gradient(135deg, #1a1c24 0%, #111217 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 1px 1px 3px rgba(255,255,255,0.05);
+            border: 1px solid #2a2c36;
+        }
+
+        .admin-card-title {
+            color: #8a8d9e;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #2a2c36;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        .form-label {
+            display: block;
+            color: #a5a7b5;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .form-input {
+            width: 100%;
+            background: #121319;
+            border: 1px solid #2a2c36;
+            border-radius: 12px;
+            color: #fff;
+            padding: 12px 15px;
+            font-size: 16px;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .form-input:focus {
+            border-color: #32ff64;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5), 0 0 10px rgba(50,255,100,0.2);
+        }
+
+        .mult-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #1b5e20 0%, #0d3311 100%);
+            border: 1px solid #32ff64;
+            border-radius: 16px;
+            padding: 18px 0;
+            width: 100%;
+            color: #32ff64;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 0 10px rgba(50,255,100,0.2);
+            margin-top: 10px;
+        }
+        .btn-start:active {
+            transform: translateY(2px);
+        }
+
+        #gameView {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .top-nav-wrapper, .dots-indicator, .info-panel, .bottom-dashboard {
+            flex-shrink: 0;
+        }
+
+        .top-nav-wrapper {
+            position: relative;
+            width: 100%;
+            height: 54px;
+            margin: 0 auto 15px auto;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #262836 0%, #16171f 25%, #121319 100%);
+            box-shadow: 5px 15px 25px rgba(0,0,0,0.8), inset 2px 2px 3px rgba(255,255,255,0.15), inset -2px -5px 10px rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 12px 0 20px;
+            z-index: 10;
+        }
+
+        .nav-icon { display: flex; justify-content: center; align-items: center; width: 40px; height: 40px; cursor: pointer; transition: filter 0.2s; }
+        .nav-icon:hover { filter: brightness(1.2); }
+
+        .balance-display {
+            display: flex; align-items: center; gap: 8px;
+            background: #0a0b0e; border-radius: 14px; padding: 6px 16px;
+            border: 1px solid #1e2029; box-shadow: inset 0 2px 5px rgba(0,0,0,0.8), 0 2px 4px rgba(255,255,255,0.02);
+        }
+        .balance-icon { color: #32ff64; display: flex; align-items: center; filter: drop-shadow(0 0 5px rgba(50,255,100,0.5)); }
+        .balance-val { color: #fff; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+        .balance-cur { color: #555866; font-size: 11px; font-weight: 700; margin-top: 2px; }
+
+        .dots-indicator { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+        .dots-indicator span { width: 5px; height: 5px; background: rgba(255,255,255,0.15); border-radius: 50%; }
+        .dots-indicator span:nth-child(2) { background: rgba(255,255,255,0.6); box-shadow: 0 0 5px rgba(255,255,255,0.3); }
+
+        .game-area-wrapper {
+            flex: 1 1 0;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            overflow: visible;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .final-box-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 45px; z-index: 10; }
+        .box-indicators { display: flex; gap: 8px; margin-bottom: 5px; }
+        .box-indicators span { width: 6px; height: 6px; border-radius: 50%; background: rgba(50, 255, 100, 0.2); }
+        .box-indicators span.active { background: #32ff64; box-shadow: 0 0 8px #32ff64; }
+
+        .crate-scene { position: relative; perspective: 1200px; width: 220px; height: 100px; margin-top: 15px; }
+        .final-box { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: translateZ(-80px) rotateX(-25deg) rotateY(0deg); transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .final-box.is-open { transform: translateZ(0px) rotateX(-10deg) rotateY(0deg); }
+
+        .box-shadow-plate { position: absolute; left: 50%; top: 50%; width: 240px; height: 180px; background: rgba(0,0,0,0.9); filter: blur(20px); border-radius: 50px; transform: translate(-50%, -50%) rotateX(-90deg) translateZ(60px); }
+        .box-base, .box-lid { position: absolute; width: 220px; left: 0; transform-style: preserve-3d; }
+        .box-base { height: 60px; bottom: 0; }
+        .box-lid { height: 40px; top: 0; transform-origin: 50% 40px -80px; transition: transform 0.8s cubic-bezier(0.3, 1, 0.3, 1) 0.3s; }
+        .final-box.is-open .box-lid { transform: rotateX(110deg); }
+
+        .face { position: absolute; left: 50%; top: 50%; backface-visibility: hidden; }
+        
+        .box-lid .front { background: #25272d; }
+        .box-lid .corner-fr, .box-lid .corner-fl { background: #1f2025; }
+        .box-lid .left, .box-lid .right { background: #17181c; }
+        .box-lid .corner-br, .box-lid .corner-bl { background: #111215; }
+        .box-lid .back { background: #0d0e11; }
+
+        .box-base .front { background: #1d1f24; box-shadow: inset 0 3px 6px rgba(0,0,0,0.3); }
+        .box-base .corner-fr, .box-base .corner-fl { background: #18191d; box-shadow: inset 0 3px 6px rgba(0,0,0,0.3); }
+        .box-base .left, .box-base .right { background: #121316; box-shadow: inset 0 3px 6px rgba(0,0,0,0.3); }
+        .box-base .corner-br, .box-base .corner-bl { background: #0a0b0d; box-shadow: inset 0 3px 6px rgba(0,0,0,0.3); }
+        .box-base .back { background: #050608; box-shadow: inset 0 3px 6px rgba(0,0,0,0.3); }
+
+        .box-lid .top { background: #050505; border: 22px solid #202227; box-shadow: inset 0 0 15px rgba(0,0,0,0.9); }
+        .box-lid .top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%); border-radius: 23px; pointer-events: none; }
+        .box-lid .bottom { background: #050608; box-shadow: inset 0 0 25px rgba(0,0,0,1); border-radius: 45px; }
+        
+        .box-base .top { background: #08090a; border: 12px solid #1a1b1f; box-shadow: inset 0 0 30px rgba(0,0,0,0.9); }
+        .box-base .bottom { background: #050608; border-radius: 45px; }
+
+        .box-base .front, .box-base .back { width: 130px; height: 60px; }
+        .box-base .left, .box-base .right { width: 70px; height: 60px; }
+        .box-base .corner-fr, .box-base .corner-br, .box-base .corner-bl, .box-base .corner-fl { width: 64px; height: 60px; }
+        .box-base .top, .box-base .bottom { width: 220px; height: 160px; border-radius: 45px; }
+
+        .box-lid .front, .box-lid .back { width: 130px; height: 40px; }
+        .box-lid .left, .box-lid .right { width: 70px; height: 40px; }
+        .box-lid .corner-fr, .box-lid .corner-br, .box-lid .corner-bl, .box-lid .corner-fl { width: 64px; height: 40px; }
+        .box-lid .top, .box-lid .bottom { width: 220px; height: 160px; border-radius: 45px; }
+
+        .face.front { transform: translate(-50%, -50%) translateZ(80px); }
+        .face.back { transform: translate(-50%, -50%) rotateY(180deg) translateZ(80px); }
+        .face.left { transform: translate(-50%, -50%) rotateY(-90deg) translateZ(110px); }
+        .face.right { transform: translate(-50%, -50%) rotateY(90deg) translateZ(110px); }
+        .face.corner-fr { transform: translate(-50%, -50%) translate3d(87.5px, 0, 57.5px) rotateY(45deg); }
+        .face.corner-br { transform: translate(-50%, -50%) translate3d(87.5px, 0, -57.5px) rotateY(135deg); }
+        .face.corner-bl { transform: translate(-50%, -50%) translate3d(-87.5px, 0, -57.5px) rotateY(225deg); }
+        .face.corner-fl { transform: translate(-50%, -50%) translate3d(-87.5px, 0, 57.5px) rotateY(315deg); }
+
+        .box-base .bottom { transform: translate(-50%, -50%) rotateX(-90deg) translateZ(30px); }
+        .box-base .top { transform: translate(-50%, -50%) rotateX(90deg) translateZ(30px); }
+        .box-lid .bottom { transform: translate(-50%, -50%) rotateX(-90deg) translateZ(20px); }
+        .box-lid .top { transform: translate(-50%, -50%) rotateX(90deg) translateZ(20px); }
+
+        .front-slit { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 40px; height: 2px; background: #8a8d9e; border-radius: 2px; box-shadow: 0 0 4px rgba(255,255,255,0.1); }
+        
+        .status-leds { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+        .led { width: 4px; height: 4px; border-radius: 50%; background: #32ff64; box-shadow: 0 0 6px #32ff64; transition: all 0.4s; }
+        .led:nth-child(3) { background: #; box-shadow: none; }
+        .final-box.is-open .led:nth-child(3) { background: #; box-shadow: 0 0 6px #32ff64; }
+
+        .prize-hologram { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) translateZ(0) scale(0.5); opacity: 0; text-align: center; transition: transform 0.8s 0.6s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.4s 0.6s; pointer-events: none; transform-style: preserve-3d; }
+        .final-box.is-open .prize-hologram { opacity: 1; transform: translate(-50%, -50%) translateZ(0) translateY(-85px) rotateY(0deg) scale(1); }
+        .win-amount-hologram { color: #fff; font-size: 22px; font-weight: 700; margin-bottom: 8px; text-shadow: 0 0 10px rgba(255,255,255,0.5); white-space: nowrap; }
+        .win-text-hologram { color: #32ff64; font-size: 28px; font-weight: 800; letter-spacing: 2px; text-shadow: 0 0 15px rgba(50,255,100,0.8), 0 0 30px rgba(50,255,100,0.4); animation: pulse-hologram 1.5s infinite alternate 1s; white-space: nowrap; }
+
+        @keyframes pulse-hologram {
+            0%, 100% { text-shadow: 0 0 15px rgba(50,255,100,0.8), 0 0 30px rgba(50,255,100,0.4); }
+            50% { text-shadow: 0 0 25px rgba(50,255,100,1), 0 0 50px rgba(50,255,100,0.6); }
+        }
+
+        .tile-viewport {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 100%);
+        }
+
+        .tile-track {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px; 
+            transition: transform 0.6s cubic-bezier(0.3, 1.1, 0.4, 1);
+            padding-bottom: 10px;
+        }
+
+        .tile-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px; 
+            width: 100%;
+            position: relative;
+            pointer-events: none; 
+        }
+
+        .tile-row.active { pointer-events: auto; }
+
+        .tile {
+            position: relative;
+            width: 100%;
+            border-radius: 60px;
+            background: linear-gradient(135deg, #44475a 0%, #2b2d3a 15%, #1c1d25 40%, #0b0c10 100%);
+            padding: 7px 7px 24% 7px; 
+            box-shadow: 10px 20px 25px -10px rgba(0,0,0,1), 5px 10px 15px -5px rgba(0,0,0,0.9), inset 2px 2px 5px rgba(255,255,255,0.35), inset 1px 0px 0px rgba(255,255,255,0.2), inset 0 0 0 1px rgba(255,255,255,0.05), inset -5px -10px 20px rgba(0,0,0,0.9); 
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.4, 1), box-shadow 0.2s;
+            overflow: hidden; 
+        }
+
+        .tile::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.15) 20%, transparent 25%);
+            pointer-events: none; z-index: 1; border-radius: inherit;
+        }
+
+        .tile.pressed {
+            transform: translateY(10px) translateX(2px) scale(0.98); 
+            box-shadow: 2px 5px 10px -5px rgba(0,0,0,1), 1px 2px 5px -3px rgba(0,0,0,0.8), inset 1px 1px 3px rgba(255,255,255,0.2), inset 0 0 0 1px rgba(255,255,255,0.03), inset -3px -4px 10px rgba(0,0,0,0.8); 
+        }
+
+        .tile-bezel {
+            position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 12px;
+            background: linear-gradient(135deg, #020304 0%, #0a0b0e 40%, #1e212b 100%);
+            padding: 3px; box-shadow: inset 4px 4px 6px rgba(0,0,0,1), 0 1px 1px rgba(255,255,255,0.1); 
+            transition: box-shadow 0.3s; z-index: 2; 
+        }
+
+        .tile-screen {
+            position: relative; width: 100%; height: 100%; border-radius: 10px;
+            background: linear-gradient(135deg, #0a0b10 0%, #000000 100%); overflow: hidden;
+            box-shadow: inset 5px 5px 12px -3px rgba(0,0,0,0.9), inset 1px 1px 1px rgba(0,0,0,1), inset -1px -1px 2px rgba(255,255,255,0.06); 
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .glow-effect {
+            position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%);
+            width: 140%; height: 140%; background: radial-gradient(circle at center, rgba(255,255,255,0.95) 0%, rgba(180,185,200,0.4) 30%, transparent 65%);
+            z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.3s ease, background 0.3s;
+        }
+
+        .win-ring {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 55%; aspect-ratio: 1; border-radius: 50%; border: 4px solid #32ff64;
+            box-shadow: 0 0 25px 5px rgba(50,255,100,0.6), inset 0 0 15px 2px rgba(50,255,100,0.6);
+            opacity: 0; z-index: 10; transition: opacity 0.3s cubic-bezier(0.1, 1, 0.3, 1);
+        }
+
+        .bomb-icon {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 45%; height: 45%; color: #ffffff; opacity: 0; z-index: 10; transition: opacity 0.5s ease;
+        }
+
+        .tile.glowing .tile-bezel { box-shadow: inset 4px 4px 8px rgba(0,0,0,1), 0 1px 2px rgba(255,255,255,0.35); }
+        .tile.glowing .tile-screen { background: linear-gradient(135deg, #161820 0%, #0a0b0e 100%); }
+        .tile.glowing .glow-effect { opacity: 1; }
+
+        .tile.checking .tile-screen { background: #000000 !important; box-shadow: inset 5px 5px 15px rgba(0,0,0,1) !important; }
+        .tile.checking .glow-effect { opacity: 0 !important; }
+
+        .tile.success .tile-bezel { box-shadow: inset 4px 4px 8px rgba(0,0,0,1), 0 2px 6px rgba(50,255,100,0.5); }
+        .tile.success .tile-screen { background: linear-gradient(135deg, #0d1f11 0%, #060a08 100%); box-shadow: inset 5px 5px 15px -2px rgba(50,255,100,0.7), inset 1px 1px 3px 1px rgba(50,255,100,0.8), inset -2px -2px 4px rgba(50,255,100,0.2); }
+        .tile.success .glow-effect { background: radial-gradient(circle at center, rgba(50,255,100,0.35) 0%, rgba(0,180,50,0.1) 40%, transparent 70%); opacity: 1; }
+        .tile.success .win-ring { opacity: 1; }
+
+        .tile.disabled .tile-screen { background: linear-gradient(135deg, #0b0c0f 0%, #030405 100%); }
+        .tile.disabled .glow-effect { opacity: 0; }
+        .tile.show-bomb .bomb-icon { opacity: 0.08; }
+
+        .screen-mesh {
+            position: absolute; inset: 0; z-index: 2;
+            background-image: linear-gradient(90deg, rgba(0,0,0,0.4) 1px, transparent 1px), linear-gradient(180deg, rgba(0,0,0,0.4) 1px, transparent 1px);
+            background-size: 3px 3px; -webkit-mask-image: radial-gradient(circle at 50% 60%, black 20%, transparent 80%);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .tile.glowing .screen-mesh, .tile.success .screen-mesh { opacity: 0.8; }
+
+        .prize-particle {
+            position: fixed; z-index: 9999; pointer-events: none;
+            display: flex; align-items: center; justify-content: center; opacity: 0;
+            color: #32ff64;
+            filter: drop-shadow(0 0 6px rgba(50,255,100,0.8)) drop-shadow(0 0 2px rgba(255,255,255,0.4));
+        }
+
+        .info-panel {
+            position: relative; width: 100%; height: 56px; 
+            background: linear-gradient(135deg, #1a1c24 0%, #111217 100%); 
+            border-radius: 20px; margin-bottom: 15px; display: flex; align-items: center; padding: 0 16px; 
+            box-shadow: 5px 15px 25px rgba(0,0,0,0.6), inset 1px 1px 3px rgba(255,255,255,0.08), inset -2px -2px 10px rgba(0,0,0,0.6);
+            gap: 12px;
+        }
+        
+        .provably-fair {
+            display: flex; align-items: center; gap: 8px;
+            background: #121319; border-radius: 12px; padding: 6px 12px;
+            border: 1px solid #1e2029; cursor: pointer; transition: all 0.2s;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.8), 0 2px 4px rgba(255,255,255,0.02);
+            flex-shrink: 0;
+        }
+        .provably-fair:hover { border-color: #32ff64; box-shadow: 0 0 10px rgba(50,255,100,0.2); }
+        .pf-icon { color: #32ff64; display: flex; align-items: center; }
+        .pf-texts { display: flex; flex-direction: column; }
+        .pf-title { color: #fff; font-size: 11px; font-weight: 600; line-height: 1; }
+        .pf-hash { color: #555866; font-size: 10px; font-family: monospace; line-height: 1.2; margin-top: 2px; }
+
+        .multipliers { 
+            display: flex; align-items: center; gap: 6px; 
+            overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+            flex-grow: 1;
+        }
+        .multipliers::-webkit-scrollbar { display: none; }
+        .mult-item { 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: #15161d; padding: 4px 10px; border-radius: 8px;
+            color: #555866; font-weight: 700; font-size: 14px; 
+            border: 1px solid #1c1e26; transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        .mult-item.passed {
+            background: #0d0e12; color: #5cb85c; border-color: rgba(50,255,100,0.2);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .mult-item.active { 
+            background: linear-gradient(135deg, #2a2d3a, #1a1c24);
+            color: #fff; font-size: 16px; border-color: #3e4252;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.1); 
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .bottom-dashboard { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 76px; gap: 12px; }
+        
+        .side-btn { 
+            position: relative; width: 72px; height: 72px; 
+            background: linear-gradient(135deg, #323546 0%, #1b1c24 25%, #111217 100%); 
+            border-radius: 18px; display: flex; justify-content: center; align-items: center; 
+            box-shadow: 10px 15px 20px rgba(0,0,0,0.6), inset 2px 2px 5px rgba(255,255,255,0.2), inset 1px 0 0 rgba(255,255,255,0.1), inset -4px -4px 10px rgba(0,0,0,0.7); 
+            cursor: pointer; transition: all 0.2s; overflow: hidden; 
+        }
+        .side-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.08) 23%, transparent 28%); pointer-events: none; }
+        .side-btn.left-btn { transform: skewX(-8deg); }
+        .side-btn.left-btn .btn-content { transform: skewX(8deg); display: flex; z-index: 2; color: #8a8d9e; }
+        .side-btn.right-btn { transform: skewX(8deg); }
+        .side-btn.right-btn .btn-content { transform: skewX(-8deg); display: flex; z-index: 2; color: #8a8d9e; transition: color 0.3s; }
+        .side-btn:hover { filter: brightness(1.2); }
+        .side-btn:active { transform: translateY(2px) translateX(2px) skewX(-8deg); }
+        .side-btn.right-btn:active { transform: translateY(2px) translateX(2px) skewX(8deg); }
+
+        .side-btn.right-btn.can-cashout {
+            background: linear-gradient(135deg, #1b5e20 0%, #0d3311 100%);
+            border: 1px solid #32ff64;
+            box-shadow: 0 0 20px rgba(50,255,100,0.4), inset 0 0 10px rgba(50,255,100,0.3);
+            animation: pulse-green-btn 2s infinite;
+        }
+        .side-btn.right-btn.can-cashout .btn-content { color: #32ff64; filter: drop-shadow(0 0 5px rgba(50,255,100,0.6)); }
+
+        @keyframes pulse-green-btn {
+            0% { box-shadow: 0 0 15px rgba(50,255,100,0.3), inset 0 0 10px rgba(50,255,100,0.3); }
+            50% { box-shadow: 0 0 25px rgba(50,255,100,0.6), inset 0 0 20px rgba(50,255,100,0.5); }
+            100% { box-shadow: 0 0 15px rgba(50,255,100,0.3), inset 0 0 10px rgba(50,255,100,0.3); }
+        }
+
+        .main-display-shadow-container { flex-grow: 1; height: 76px; filter: drop-shadow(5px 15px 20px rgba(0,0,0,0.6)); display: flex; }
+        .main-display-wrapper { 
+            flex-grow: 1; height: 100%; position: relative; 
+            background: linear-gradient(135deg, #44475a 0%, #2b2d38 15%, #111217 100%); 
+            clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0% 100%); padding: 2px; display: flex; 
+        }
+        .main-display { 
+            flex-grow: 1; height: 100%; 
+            background: linear-gradient(135deg, #181920 0%, #0a0b0e 100%); 
+            clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 100%, 0% 100%); 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            box-shadow: inset 0 10px 20px rgba(0,0,0,0.9); position: relative; 
+            transition: background 0.3s;
+        }
+        
+        .main-display.is-winning {
+            background: linear-gradient(135deg, #102615 0%, #060e08 100%); 
+            box-shadow: inset 0 10px 20px rgba(0,0,0,0.9), inset 0 0 15px rgba(50,255,100,0.1);
+        }
+
+        .inner-cutout { 
+            position: absolute; top: 50%; width: 24px; height: 40px; background: #060709; 
+            border-radius: 8px; box-shadow: inset 2px 3px 6px rgba(0,0,0,0.9), 0 1px 1px rgba(255,255,255,0.05); 
+        }
+        .inner-cutout.left { left: 10px; transform: translateY(-50%) skewX(-8deg); }
+        .inner-cutout.right { right: 10px; transform: translateY(-50%) skewX(8deg); }
+        
+        .main-display .amount { 
+            color: #fff; font-size: 26px; font-weight: 600; margin-bottom: 2px; 
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8); z-index: 2; font-variant-numeric: tabular-nums;
+            transition: color 0.3s;
+        }
+        .main-display.is-winning .amount {
+            color: #32ff64; text-shadow: 0 0 15px rgba(50,255,100,0.4);
+        }
+        
+        .main-display .label { color: #8a8d9e; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; z-index: 2; }
+        .main-display.is-winning .label { color: #5cb85c; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(3, 3, 4, 0.85); backdrop-filter: blur(8px);
+            z-index: 10000; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-box {
+            background: linear-gradient(135deg, #1a1c24 0%, #111217 100%);
+            border: 1px solid #2a2c36; border-radius: 24px; padding: 40px 30px;
+            text-align: center; width: 90%; max-width: 340px;
+            transform: scale(0.9) translateY(20px); transition: transform 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.9), inset 0 2px 10px rgba(255,255,255,0.05);
+            position: relative; overflow: hidden;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
+
+        .modal-glow-bg {
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at center, rgba(50,255,100,0.15) 0%, transparent 60%);
+            pointer-events: none; z-index: 0; animation: spin-glow 10s linear infinite;
+        }
+        @keyframes spin-glow { 100% { transform: rotate(360deg); } }
+
+        .modal-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .modal-icon {
+            width: 64px; height: 64px; background: rgba(50,255,100,0.1); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; color: #32ff64;
+            box-shadow: 0 0 20px rgba(50,255,100,0.2), inset 0 0 10px rgba(50,255,100,0.2);
+            margin-bottom: 20px;
+        }
+        .modal-title { color: #fff; font-size: 24px; font-weight: 800; letter-spacing: 1px; margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        
+        .modal-btn {
+            background: linear-gradient(135deg, #1b5e20 0%, #0d3311 100%);
+            border: 1px solid #32ff64; border-radius: 16px; padding: 16px 0; width: 100%;
+            color: #32ff64; font-size: 16px; font-weight: 700; letter-spacing: 1px;
+            cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 0 10px rgba(50,255,100,0.2);
+        }
+        .modal-btn:hover { filter: brightness(1.2); box-shadow: 0 10px 25px rgba(50,255,100,0.3), inset 0 0 15px rgba(50,255,100,0.4); transform: translateY(-2px); }
+        .modal-btn:active { transform: translateY(1px); }
+
+        .modal-input {
+            width: 100%; background: #121319; border: 1px solid #2a2c36; border-radius: 12px; color: #fff; 
+            padding: 12px; font-size: 18px; outline: none; text-align: center; font-weight: 600;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.8); transition: border-color 0.2s;
+        }
+        .modal-input:focus { border-color: #32ff64; }
+
+        .modal-btn-secondary {
+            background: #2a2c36; border: 1px solid #3e4252; color: #fff;
+            border-radius: 16px; padding: 16px 0; width: 100%; font-size: 16px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .modal-btn-secondary:hover { background: #323546; }
+
+        @media (max-width: 480px) {
+            .app-wrapper { padding: 15px 12px 20px 12px; }
+            
+            .admin-title { font-size: 24px; }
+            .admin-card { padding: 15px; }
+
+            .tile-track { gap: 10px; }
+            .tile-row { gap: 10px; }
+            .tile { border-radius: 50px; padding: 5px 5px 24% 5px; }
+            .tile-bezel { border-radius: 45px; padding: 2px; }
+            .tile-screen { border-radius: 40px; }
+            
+            .bottom-dashboard { gap: 8px; height: 64px; }
+            .side-btn { width: 60px; height: 64px; border-radius: 14px; }
+            .main-display-shadow-container { height: 64px; }
+            .main-display-wrapper { clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0% 100%); }
+            .main-display { clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 100%, 0% 100%); }
+            .inner-cutout { width: 16px; height: 32px; }
+            .main-display .amount { font-size: 20px; }
+            .main-display .label { font-size: 9px; }
+            
+            .info-panel { height: 50px; padding: 0 12px; }
+            .provably-fair { padding: 4px 8px; gap: 6px; }
+            .pf-title { font-size: 9px; }
+            .mult-item { padding: 4px 8px; font-size: 12px; }
+            .mult-item.active { font-size: 14px; }
+            
+            .crate-scene { transform: scale(0.9); margin-top: 5px; }
+            .top-nav-wrapper { padding: 0 8px 0 12px; }
+            .balance-display { padding: 4px 10px; }
+            .balance-val { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+
+        <div id="adminView">
+            <div class="admin-header">
+                <div class="admin-title">GAME SETUP</div>
+                <div class="admin-subtitle">Configuration</div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title">General Settings</div>
+                <div class="form-group">
+                    <label class="form-label">Player Balance</label>
+                    <input type="number" id="adminBalance" class="form-input" value="476.33" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Bet Amount</label>
+                    <input type="number" id="adminBet" class="form-input" value="10.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Currency Symbol</label>
+                    <input type="text" id="adminCurrency" class="form-input" value="USD">
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title">Multipliers (Rows 1-6)</div>
+                <div class="mult-grid">
+                    <div class="form-group">
+                        <label class="form-label">Row 1</label>
+                        <input type="number" id="mult1" class="form-input" value="1.47" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Row 2</label>
+                        <input type="number" id="mult2" class="form-input" value="2.14" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Row 3</label>
+                        <input type="number" id="mult3" class="form-input" value="3.20" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Row 4</label>
+                        <input type="number" id="mult4" class="form-input" value="4.81" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Row 5</label>
+                        <input type="number" id="mult5" class="form-input" value="7.21" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Row 6</label>
+                        <input type="number" id="mult6" class="form-input" value="10.81" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-start" onclick="startGame()">START GAME</button>
+        </div>
+
+        <div id="gameView">
+            <div class="top-nav-wrapper">
+                <div class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="url(#iconGrad)"><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></svg>
+                </div>
+                
+                <div class="balance-display" id="balanceDisplay">
+                    <div class="balance-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+                    </div>
+                    <span class="balance-val" id="topBalanceText">0.00</span>
+                    <span class="balance-cur" id="topBalanceCurrency">USD</span>
+                </div>
+
+                <div class="nav-icon" onclick="exitToAdmin()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="url(#iconGrad)"><path d="M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.30598 15 8.41738 15.833 8.8288 17H9V7.81585C9 7.35921 9.30906 6.96025 9.74836 6.85041L19.7484 4.35041C20.3541 4.19898 20.9412 4.65997 20.9412 5.2847V15C20.9412 16.6569 19.598 18 17.9412 18C16.2843 18 14.9412 16.6569 14.9412 15C14.9412 13.3431 16.2843 12 17.9412 12C19.2472 12 20.3586 12.833 20.77 14H20.9412V6.68415L9 9.66879V18Z"/><defs><linearGradient id="iconGrad" x1="0" y1="0" x2="0" y2="24"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#8a8d9e"/></linearGradient></defs></svg>
+                </div>
+            </div>
+
+            <div class="dots-indicator"><span></span><span></span><span></span></div>
+
+            <div class="game-area-wrapper" id="gameAreaWrapper">
+                <div class="tile-viewport" id="tileViewport">
+                    <div class="tile-track" id="tileTrack">
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="provably-fair" onclick="showInfoModal('Server Hash:<br>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855<br><br>Game is provably fair!', 'PROVABLY FAIR')">
+                    <div class="pf-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M8 11l3 3 5-5"></path></svg>
+                    </div>
+                    <div class="pf-texts">
+                        <span class="pf-title">Provably Fair</span>
+                        <span class="pf-hash">e3b0...9f2a</span>
+                    </div>
+                </div>
+                
+                <div class="multipliers" id="multipliersTrack">
+                </div>
+            </div>
+
+            <div class="bottom-dashboard">
+                <div class="side-btn left-btn" onclick="openSettingsModal()">
+                    <div class="btn-content">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+                            <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+                            <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
+                        </svg>
+                    </div>
+                </div>
+                
+                <div class="main-display-shadow-container">
+                    <div class="main-display-wrapper">
+                        <div class="main-display" id="mainDisplay">
+                            <div class="inner-cutout left"></div>
+                            <div class="amount" id="winAmountText">0.00</div>
+                            <div class="label" id="winLabelText">Bet Amount</div>
+                            <div class="inner-cutout right"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-btn right-btn" id="cashoutBtn" onclick="cashoutEarly()">
+                    <div class="btn-content">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="settingsModalOverlay">
+        <div class="modal-box" style="padding: 30px;">
+            <div class="modal-content">
+                <h2 class="modal-title" style="margin-bottom: 25px;">SETTINGS</h2>
+                <div style="width: 100%; margin-bottom: 25px;">
+                    <label id="settingsBetLabel" style="color: #8a8d9e; display: block; margin-bottom: 8px; text-align: left; font-size: 13px; font-weight: 600;">Bet Amount</label>
+                    <input type="number" id="betInput" class="modal-input" min="0.01" step="0.01">
+                </div>
+                <div style="display: flex; gap: 10px; width: 100%;">
+                    <button class="modal-btn-secondary" onclick="closeSettingsModal()">CANCEL</button>
+                    <button class="modal-btn" onclick="saveSettings()">SAVE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="infoModalOverlay">
+        <div class="modal-box" style="padding: 30px;">
+            <div class="modal-content">
+                <h2 class="modal-title" id="infoTitle" style="margin-bottom: 20px;">INFO</h2>
+                <p style="color: #a5a7b5; font-size: 14px; margin-bottom: 25px; line-height: 1.5; word-break: break-all;" id="infoText"></p>
+                <button class="modal-btn-secondary" onclick="closeInfoModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let betAmount = 10.00; 
+        let MULTIPLIERS = [1.47, 2.14, 3.20, 4.81, 7.21, 10.81]; 
+        let totalRows = 6;
+        let userBalance = 476.33; 
+        let currencySymbol = 'USD';
+        
+        let currentRow = 1;
+        let isAnimating = false;
+        let currentScrollShift = 0;
+        let currentWinValue = 0; 
+
+        document.getElementById('topBalanceText').textContent = userBalance.toFixed(2);
+
+        function startGame() {
+            const adminBal = parseFloat(document.getElementById('adminBalance').value);
+            const adminBet = parseFloat(document.getElementById('adminBet').value);
+            const adminCur = document.getElementById('adminCurrency').value.trim();
+            
+            const m1 = parseFloat(document.getElementById('mult1').value);
+            const m2 = parseFloat(document.getElementById('mult2').value);
+            const m3 = parseFloat(document.getElementById('mult3').value);
+            const m4 = parseFloat(document.getElementById('mult4').value);
+            const m5 = parseFloat(document.getElementById('mult5').value);
+            const m6 = parseFloat(document.getElementById('mult6').value);
+
+            if (isNaN(adminBal) || isNaN(adminBet) || isNaN(m1) || isNaN(m2) || isNaN(m3) || isNaN(m4) || isNaN(m5) || isNaN(m6)) {
+                showInfoModal("Please fill all fields with valid numbers.", "ERROR");
+                return;
+            }
+
+            if (adminBet > adminBal) {
+                showInfoModal("Bet amount cannot exceed balance.", "ERROR");
+                return;
+            }
+
+            userBalance = adminBal;
+            betAmount = adminBet;
+            currencySymbol = adminCur || 'USD';
+            MULTIPLIERS = [m1, m2, m3, m4, m5, m6];
+            totalRows = MULTIPLIERS.length;
+
+            document.getElementById('topBalanceText').textContent = userBalance.toFixed(2);
+            document.getElementById('topBalanceCurrency').textContent = currencySymbol;
+            document.getElementById('settingsBetLabel').textContent = `Bet Amount (${currencySymbol})`;
+
+            document.getElementById('adminView').style.display = 'none';
+            document.getElementById('gameView').style.display = 'flex';
+
+            currentRow = 1;
+            isAnimating = false;
+            currentWinValue = 0;
+            initGame();
+        }
+
+        function exitToAdmin() {
+            if (currentRow > 1 && !document.getElementById('finalCrate').classList.contains('is-open')) {
+                showInfoModal("Finish current game first.", "ERROR");
+                return;
+            }
+            document.getElementById('gameView').style.display = 'none';
+            document.getElementById('adminView').style.display = 'flex';
+            
+            document.getElementById('adminBalance').value = userBalance.toFixed(2);
+            document.getElementById('adminBet').value = betAmount.toFixed(2);
+        }
+
+        function initGame() {
+            const track = document.getElementById('tileTrack');
+            let html = `
+                <div class="final-box-wrapper">
+                    <div class="box-indicators">
+                    </div>
+                    <div class="crate-scene">
+                        <div class="final-box" id="finalCrate">
+                            <div class="box-shadow-plate"></div>
+                            
+                            <div class="prize-hologram">
+                                <div class="win-amount-hologram">0.00 ${currencySymbol}</div>
+                                <div class="win-text-hologram">YOU WIN</div>
+                            </div>
+                            
+                            <div class="box-base">
+                                <div class="face front"><div class="front-slit"></div></div>
+                                <div class="face back"></div>
+                                <div class="face left"></div>
+                                <div class="face right"></div>
+                                <div class="face corner-fr"></div>
+                                <div class="face corner-br"></div>
+                                <div class="face corner-bl"></div>
+                                <div class="face corner-fl"></div>
+                                <div class="face bottom"></div>
+                                <div class="face top"></div> 
+                            </div>
+                            
+                            <div class="box-lid">
+                                <div class="face front"></div>
+                                <div class="face back"></div>
+                                <div class="face left"></div>
+                                <div class="face right"></div>
+                                <div class="face corner-fr"></div>
+                                <div class="face corner-br"></div>
+                                <div class="face corner-bl"></div>
+                                <div class="face corner-fl"></div>
+                                <div class="face top">
+                                    <div class="status-leds">
+                                        <div class="led"></div><div class="led"></div><div class="led"></div>
+                                    </div>
+                                </div>
+                                <div class="face bottom"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            for (let r = totalRows; r >= 1; r--) {
+                html += `<div class="tile-row" data-row="${r}" style="z-index: ${r};">`;
+                for (let c = 1; c <= 3; c++) {
+                    html += `
+                        <div class="tile" onclick="handleTileClick(${r}, this)">
+                            <div class="tile-bezel">
+                                <div class="tile-screen">
+                                    <div class="glow-effect"></div>
+                                    <div class="screen-mesh"></div>
+                                    <div class="win-ring"></div>
+                                    <div class="bomb-icon">
+                                        <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="11.5" cy="13.5" r="5.5"></circle><path d="M8.5 11.5 A 3 3 0 0 1 10 10" stroke-width="1.5"></path><path d="M10 8 h3"></path><path d="M11.5 8 v-1 c 0 -2, 2 -2, 3 -3"></path><circle cx="15.5" cy="3.5" r="1" fill="currentColor"></circle><path d="M15.5 1.5 v1 M15.5 4.5 v1 M13.5 3.5 h1 M16.5 3.5 h1 M14 2 l1 1 M17 5 l-1 -1" stroke-width="1"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                html += `</div>`;
+            }
+            track.innerHTML = html;
+
+            updateCasinoPanel(currentRow);
+            updateActiveRowState();
+            
+            setTimeout(resizeViewport, 50);
+            setTimeout(resizeViewport, 200);
+        }
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3); 
+                const current = start + (end - start) * easeProgress;
+                
+                obj.textContent = current.toFixed(2) + (obj.id.includes('Balance') ? '' : ` ${currencySymbol}`);
+                
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    obj.textContent = end.toFixed(2) + (obj.id.includes('Balance') ? '' : ` ${currencySymbol}`); 
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function updateCasinoPanel(rowNum) {
+            const multContainer = document.getElementById('multipliersTrack');
+            const winAmountElem = document.getElementById('winAmountText');
+            const winLabelElem = document.getElementById('winLabelText');
+            const mainDisplay = document.getElementById('mainDisplay');
+            const cashoutBtn = document.getElementById('cashoutBtn');
+
+            let html = '';
+            for (let i = 0; i < totalRows; i++) {
+                const mult = MULTIPLIERS[i];
+                let stateClass = '';
+                
+                if (i < rowNum - 1) stateClass = 'passed';
+                else if (i === rowNum - 1) stateClass = 'active';
+
+                html += `<div class="mult-item ${stateClass}">${mult.toFixed(2)}x</div>`;
+            }
+            multContainer.innerHTML = html;
+
+            const activeMult = multContainer.querySelector('.active');
+            if (activeMult) {
+                activeMult.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+
+            if (rowNum === 1) {
+                animateValue(winAmountElem, currentWinValue, 0, 300);
+                currentWinValue = 0;
+                winLabelElem.textContent = `Bet: ${betAmount.toFixed(2)} ${currencySymbol}`;
+                mainDisplay.classList.remove('is-winning');
+                cashoutBtn.classList.remove('can-cashout');
+            } else {
+                const wonMult = MULTIPLIERS[rowNum - 2];
+                const newWin = betAmount * wonMult;
+                
+                animateValue(winAmountElem, currentWinValue, newWin, 800);
+                currentWinValue = newWin;
+                
+                winLabelElem.textContent = `Current win (${wonMult.toFixed(2)}x)`;
+                mainDisplay.classList.add('is-winning');
+                cashoutBtn.classList.add('can-cashout');
+            }
+        }
+
+        function cashoutEarly() {
+            const cashoutBtn = document.getElementById('cashoutBtn');
+            if (cashoutBtn.classList.contains('can-cashout') && !isAnimating) {
+                isAnimating = true;
+                cashoutBtn.classList.remove('can-cashout');
+                claimWin(currentWinValue);
+            }
+        }
+
+        function claimWin(amount) {
+            const balanceElem = document.getElementById('topBalanceText');
+            const oldBalance = userBalance;
+            userBalance += amount;
+            animateValue(balanceElem, oldBalance, userBalance, 800);
+            
+            setTimeout(() => {
+                currentRow = 1;
+                isAnimating = false;
+                currentWinValue = 0;
+                
+                const finalBox = document.getElementById('finalCrate');
+                if (finalBox) finalBox.classList.remove('is-open');
+                
+                const hologramAmount = document.querySelector('.prize-hologram .win-amount-hologram');
+                if (hologramAmount) hologramAmount.textContent = `0.00 ${currencySymbol}`;
+
+                initGame();
+                
+                const cashoutBtn = document.getElementById('cashoutBtn');
+                cashoutBtn.style.background = '';
+                cashoutBtn.innerHTML = `<div class="btn-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>`;
+            }, 1500);
+        }
+
+        function openSettingsModal() {
+            if (currentRow > 1 && !document.getElementById('finalCrate').classList.contains('is-open')) {
+                showInfoModal("Cannot change bet during an active game.", "ERROR");
+                return;
+            }
+            document.getElementById('betInput').value = betAmount;
+            document.getElementById('settingsModalOverlay').classList.add('active');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModalOverlay').classList.remove('active');
+        }
+
+        function saveSettings() {
+            const val = parseFloat(document.getElementById('betInput').value);
+            if (isNaN(val) || val <= 0) {
+                showInfoModal("Invalid bet amount.", "ERROR");
+                return;
+            }
+            if (val > userBalance) {
+                showInfoModal("Insufficient funds for this bet.", "ERROR");
+                return;
+            }
+            betAmount = val;
+            closeSettingsModal();
+            updateCasinoPanel(currentRow);
+        }
+
+        function showInfoModal(text, title = "INFO") {
+            document.getElementById('infoTitle').textContent = title;
+            document.getElementById('infoText').innerHTML = text;
+            document.getElementById('infoModalOverlay').classList.add('active');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('infoModalOverlay').classList.remove('active');
+        }
+
+        function handleTileClick(rowNum, tile) {
+            if (rowNum !== currentRow || isAnimating) return;
+            
+            if (rowNum === 1) {
+                if (userBalance < betAmount) {
+                    showInfoModal("Insufficient funds to place this bet.", "ERROR");
+                    return;
+                }
+                const balanceElem = document.getElementById('topBalanceText');
+                const oldBalance = userBalance;
+                userBalance -= betAmount;
+                animateValue(balanceElem, oldBalance, userBalance, 300);
+            }
+
+            const rowElem = tile.parentElement;
+            if (rowElem.dataset.played === 'true') return;
+            rowElem.dataset.played = 'true'; 
+
+            isAnimating = true;
+
+            tile.classList.add('pressed', 'checking');
+            tile.classList.remove('glowing');
+
+            setTimeout(() => {
+                tile.classList.remove('checking', 'pressed'); 
+                tile.classList.add('success', 'glowing');
+
+                const siblings = Array.from(tile.parentElement.querySelectorAll('.tile')).filter(t => t !== tile);
+                const bombIndex = Math.floor(Math.random() * siblings.length);
+
+                siblings.forEach((t, index) => {
+                    t.classList.remove('glowing');
+                    t.classList.add('disabled');
+                    if (index === bombIndex) {
+                        t.classList.add('show-bomb');
+                    }
+                });
+
+                if (currentRow < totalRows) {
+                    currentRow++;
+                    updateCasinoPanel(currentRow);
+                    updateActiveRowState();
+                    resizeViewport(); 
+                } else {
+                    currentRow++; 
+                    updateCasinoPanel(currentRow);
+                    
+                    const finalWin = betAmount * MULTIPLIERS[totalRows - 1];
+                    const finalBox = document.getElementById('finalCrate');
+                    const cashoutBtn = document.getElementById('cashoutBtn');
+                    
+                    if(finalBox) {
+                        document.querySelector('.prize-hologram .win-amount-hologram').textContent = `${finalWin.toFixed(2)} ${currencySymbol}`;
+                        finalBox.classList.add('is-open');
+                        
+                        cashoutBtn.classList.remove('can-cashout');
+                        cashoutBtn.style.background = '#1b1c24';
+                        cashoutBtn.innerHTML = `<div class="btn-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffcc00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></div>`;
+                        
+                        setTimeout(spawnCashStacks, 700); 
+                        
+                        setTimeout(() => {
+                            claimWin(finalWin);
+                        }, 2500);
+                    }
+                }
+
+                setTimeout(() => { isAnimating = false; }, 300);
+            }, 500); 
+        }
+
+        function spawnCashStacks() {
+            const caseOrigin = document.getElementById('finalCrate');
+            const targetBalance = document.getElementById('mainDisplay');
+            
+            if (!caseOrigin || !targetBalance) return;
+
+            const boxRect = caseOrigin.getBoundingClientRect();
+            const targetRect = targetBalance.getBoundingClientRect();
+            
+            const startX = boxRect.left + boxRect.width / 2;
+            const startY = boxRect.top + boxRect.height / 2;
+            
+            const endX = targetRect.left + targetRect.width / 2;
+            const endY = targetRect.top + targetRect.height / 2;
+
+            const banknoteSvg = `<svg width="34" height="22" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="2" width="22" height="12" rx="2"/><circle cx="12" cy="8" r="3"/></svg>`;
+            const coinSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="10" rx="9" ry="5"/><path d="M3 10v4c0 2.8 4 5 9 5s9-2.2 9-5v-4"/></svg>`;
+
+            for (let i = 0; i < 45; i++) {
+                setTimeout(() => {
+                    const stack = document.createElement('div');
+                    stack.className = 'prize-particle';
+                    stack.innerHTML = Math.random() > 0.4 ? banknoteSvg : coinSvg; 
+                    document.body.appendChild(stack);
+                    
+                    const randomOffsetX = (Math.random() - 0.5) * 250; 
+                    const randomPeakY = -80 - Math.random() * 150; 
+                    
+                    stack.style.left = `${startX - 17}px`; 
+                    stack.style.top = `${startY - 11}px`;  
+                    
+                    const anim = stack.animate([
+                        { transform: `translate(0, 0) scale(0.2) rotate(0deg)`, opacity: 0 },
+                        { transform: `translate(${randomOffsetX}px, ${randomPeakY}px) scale(1.2) rotate(${Math.random()*360}deg)`, opacity: 1, offset: 0.2 },
+                        { transform: `translate(${randomOffsetX * 1.2}px, ${randomPeakY + 50}px) scale(1) rotate(${Math.random()*540}deg)`, opacity: 1, offset: 0.5 },
+                        { transform: `translate(${endX - startX}px, ${endY - startY}px) scale(0.4) rotate(${Math.random()*720}deg)`, opacity: 0 }
+                    ], {
+                        duration: 1200 + Math.random() * 800,
+                        easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+                        fill: 'forwards'
+                    });
+                    
+                    anim.onfinish = () => stack.remove();
+                }, i * 30);
+            }
+        }
+
+        function updateActiveRowState() {
+            document.querySelectorAll('.tile-row').forEach(row => {
+                const rNum = parseInt(row.dataset.row);
+                const tiles = row.querySelectorAll('.tile');
+                
+                if (rNum === currentRow) {
+                    row.classList.add('active');
+                    row.classList.remove('played');
+                    tiles.forEach(t => t.classList.add('glowing'));
+                } else if (rNum < currentRow) {
+                    row.classList.remove('active');
+                    row.classList.add('played');
+                    tiles.forEach(t => {
+                        if (!t.classList.contains('success')) {
+                            t.classList.remove('glowing');
+                        }
+                    });
+                } else {
+                    row.classList.remove('active', 'played');
+                    tiles.forEach(t => t.classList.remove('glowing'));
+                }
+            });
+        }
+
+        function getTrackGap() {
+            const track = document.getElementById('tileTrack');
+            const style = window.getComputedStyle(track);
+            let gap = parseFloat(style.rowGap) || parseFloat(style.gap);
+            if (isNaN(gap)) gap = 0;
+            return gap;
+        }
+
+        function resizeViewport() {
+            const wrapper = document.getElementById('gameAreaWrapper');
+            const vp = document.getElementById('tileViewport');
+            const rowElem = document.querySelector('.tile-row');
+            
+            if (!rowElem || !wrapper || document.getElementById('gameView').style.display === 'none') return;
+            
+            vp.style.height = 'auto';
+            vp.style.width = '100%';
+            vp.style.maxWidth = '400px'; 
+            
+            let rowHeight = rowElem.getBoundingClientRect().height;
+            let gap = getTrackGap();
+            let neededHeight = (rowHeight * 4) + (gap * 3);
+            
+            const availableHeight = wrapper.clientHeight;
+            
+            if (neededHeight > availableHeight && availableHeight > 0) {
+                const scaleFactor = (availableHeight - 5) / neededHeight;
+                vp.style.maxWidth = `${vp.clientWidth * scaleFactor}px`;
+                
+                rowHeight = rowElem.getBoundingClientRect().height;
+                gap = getTrackGap();
+                neededHeight = (rowHeight * 4) + (gap * 3);
+            }
+            
+            vp.style.height = `${neededHeight}px`;
+
+            const step = rowHeight + gap;
+            const maxScrolls = Math.max(0, totalRows - 2);
+            const shiftIndex = Math.min(currentRow - 1, maxScrolls);
+            
+            currentScrollShift = step * shiftIndex;
+            document.getElementById('tileTrack').style.transform = `translateY(${currentScrollShift}px)`;
+        }
+
+        window.addEventListener('resize', resizeViewport);
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
